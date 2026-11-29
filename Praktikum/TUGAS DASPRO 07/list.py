@@ -12,7 +12,7 @@ def FirstElmt(L):
     return L[0]
 
 def LastElmt(L):
-    return L[1]
+    return L[-1]
 
 def Head(L):
     return L[:-1]
@@ -42,11 +42,11 @@ def NbElmt(L):
 # {ElmtKeN(N, L) menghasilkan elemen ke-N dari list L.}  
 def ElmtKeN(N:int, L:list):
     if N == 0 :
-     return FirstElmt(L)
+        return FirstElmt(L)
     else:
         return ElmtKeN(N-1, Tail(L))
 
-print(2,[8,6,10,12])
+print(ElmtKeN(2,[8,6,10,12]))
 
 # IsMember: elemen, List -> boolean  
 # {IsMember(X, L) bernilai True apabila X merupakan elemen dari List.}
@@ -65,7 +65,7 @@ print(IsMember(79, [83, 202, 79, 44]))
 # {Copy(L) menghasilkan List yang identik dengan list asal.} 
 def copy(L: list) -> list:
     if isEmpty(L): 
-        return[]
+        return []
     else:
         return konso(FirstElmt(L), copy(Tail(L)))
 
@@ -78,19 +78,21 @@ def inverse(L:list) -> list :
     if isEmpty(L):
         return []
     else:
-        konso(inverse(Tail(L)),FirstElmt(L))
+        return konsi(FirstElmt(L), inverse(Tail(L)))
 
 print(inverse([2,4,6,8])) 
 
 # Konkat: 2 List -> List  
-# {Konkat(L1, L2) menghasilkan List yang merupakan hasil konkatenasi  # list L1 dan L2.} 
+# {Konkat(L1, L2) menghasilkan List yang merupakan hasil konkatenasi
+# list L1 dan L2.} 
 def konkat(L1:list, L2:list) -> list :
     return L1 + L2
 
 print(konkat([2,4,6],[8,10,12]))
  
 # SumElmt(L): List of integer -> integer  
-# {SumElmt(L) menghasilkan bilangan bulat yang merupakan jumlah  # nilai dari seluruh elemen L.}
+# {SumElmt(L) menghasilkan bilangan bulat yang merupakan jumlah
+# nilai dari seluruh elemen L.}
 def SumElmt(L:list)-> int :
     if isEmpty(L):
         return 0
@@ -100,7 +102,8 @@ def SumElmt(L:list)-> int :
 print(SumElmt([2,4,6]))
  
 # AvgElmt(L): List of integer -> real  
-# {AvgElmt(L) menghasilkan bilangan riil yang merupakan rata-rata # nilai dari seluruh elemen L.} 
+# {AvgElmt(L) menghasilkan bilangan riil yang merupakan rata-rata
+# nilai dari seluruh elemen L.} 
 def AvgElmt(L:list) -> float :
     if isEmpty(L):
         return 0
@@ -109,7 +112,7 @@ def AvgElmt(L:list) -> float :
 
 print(AvgElmt([2,4,6]))
 
-# MaxElmt(L): List of integer -> integer  
+# MaxElmt(L): List of integer (tidak kosong) -> integer  
 # {MaxElmt(L) mengembalikan elemen dengan nilai maksimum dari list L.}  
 def MaxElmt(L):
     if IsOneElmt(L):
@@ -122,9 +125,10 @@ def MaxElmt(L):
 
 print(MaxElmt([83, 202, 79, 44]))
  
-# MaxNB: List of integer -> = 1> # {MaxNB(L) menghasilkan tipe bentukan yang berisikan bilangan maksimum 
+# MaxNB: List of integer (tidak kosong) -> <integer, integer >= 1>
+# {MaxNB(L) menghasilkan tipe bentukan yang berisikan bilangan maksimum 
 # pada list L dan seberapa banyak bilangan itu muncul di dalam list.} 
-# Fungsi bantu: CountElmt(X, L) -> banyaknya kemunculan X di L
+# Fungsi bantu: CountX(X, L) -> banyaknya kemunculan X di L
 def CountX(X, L):
     if isEmpty(L):
         return 0
@@ -140,7 +144,8 @@ def MaxNB(L: list) -> tuple:
 print(MaxNB([83, 202, 202, 79, 44, 202]))
 
 # AddList: 2 List of integer -> List  
-# {AddList(L1, L2) menghasilkan list baru yang setiap elemennya adalah  # hasil penjumlahan setiap elemen di L1 dan L2 pada posisi yang sama.}  
+# {AddList(L1, L2) menghasilkan list baru yang setiap elemennya adalah
+# hasil penjumlahan setiap elemen di L1 dan L2 pada posisi yang sama.}  
 def AddList(L1:list, L2:list) -> list :
     if isEmpty(L1) and isEmpty(L2):
         return []
@@ -150,7 +155,8 @@ def AddList(L1:list, L2:list) -> list :
 print(AddList([12,4,2,6], [1,3,5,7]))
 
 # IsPalindrom: List of character -> boolean  
-# {IsPalindrom(L) bernilai True jika L merupakan kata palindrom, # yakni kata yang sama jika dibaca dari kiri atau kanan.} 
+# {IsPalindrom(L) bernilai True jika L merupakan kata palindrom,
+# yakni kata yang sama jika dibaca dari kiri atau kanan.} 
 def IsPalindrom(L: list) -> bool:
     if isEmpty(L) or IsOneElmt(L):
         return True
@@ -203,8 +209,8 @@ def Atleast(N, C, T):
 
 print(Atleast(3, 'a', ['a', 'b', 'a', 'c', 'a'])) 
  
-# IsXElmtKeN (N,L) :elemen, integer ≥ 0, List (tidak kosong) → boolean  
-# {IsXElmtKeN (L) true jika X adalah elemen ke-N list L, N ≥ 0, dan N ≤ banyaknya elemen list, false jika tidak} 
+# IsXElmtKeN: elemen, integer >= 0, List (tidak kosong) -> boolean  
+# {IsXElmtKeN(X,N,L) true jika X adalah elemen ke-N list L (indeks mulai 0), false jika tidak} 
 def IsXElmtKeN(X, N, L):
     if N >= NbElmt(L):
         return False
@@ -213,8 +219,8 @@ def IsXElmtKeN(X, N, L):
 
 print(IsXElmtKeN(79, 2, [83, 202, 79, 44]))
 
-# DelFirstElmt(Li) mengembalikan list L tanpa elemen→ pertamanya. kondisi: List L tidak kosong.}
-# DelFirstElmt: List of integer (tidak kosong) 	 List of integer 
+# DelFirstElmt: List of integer (tidak kosong) -> List of integer 
+# {DelFirstElmt(L) mengembalikan list L tanpa elemen pertamanya.}
 def DelFirstElmt(L):
     return Tail(L)
 
@@ -233,7 +239,7 @@ def MultiRember(X, L):
 
 print(MultiRember(2, [1, 2, 3, 2, 4, 2])) 
 
-#CountGenap: List of Integer -> integer 
+# CountGenap: List of integer -> integer 
 # {CountGenap(L) menghasilkan banyaknya elemen bernilai genap dalam list L.}
 def CountGenap(L):
     if isEmpty(L):
@@ -247,7 +253,7 @@ def CountGenap(L):
 print(CountGenap([83, 202, 79, 44])) 
 
 # IndexOf: integer, list of integer -> integer 
-# {IndexOf(X, Li) menghasilkan indeks (dimulai dari 0) kemunculan pertama X di list L. Jika Xx tidak ada di L, hasilnya -1.}
+# {IndexOf(X, L) menghasilkan indeks (dimulai dari 0) kemunculan pertama X di list L. Jika X tidak ada di L, hasilnya -1.}
 def IndexOf(X: int, L: list) -> int:
     if isEmpty(L):
         return -1
@@ -259,4 +265,4 @@ def IndexOf(X: int, L: list) -> int:
         else:
             return 1 + IndexOf(X, Tail(L))
 
-print(IndexOf(79, [83, 202, 79, 44])) 
+print(IndexOf(79, [83, 202, 79, 44]))
