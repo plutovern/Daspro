@@ -486,7 +486,8 @@ def maju_waktu(a, jam):
         return terima(jalankan_waktu(a, jam), "")
 
 # ===================== APLIKASI =====================
-# Setiap baris print harus mencetak True.
+# Bagian uji otomatis: setiap baris print harus mencetak True.
+# Bagian interaktif (paling bawah): pengguna mengetik input sendiri.
 
 # ---------- DATA UJI ----------
 # DEFINISI DAN SPESIFIKASI
@@ -802,3 +803,71 @@ print(riwayat(data(ganti_paket(habis(), "bayar", 500000, "berhasil"))) == ((200,
 print(alasan(ganti_paket(bayar(), "emas", 500000, "berhasil")) == "paket tidak dikenal")
 # A10: pindah ke gratis tanpa pemeriksaan pembayaran
 print(berhasil(ganti_paket(bayar(), "gratis", 123, "gagal")) == True)
+
+# ===================== APLIKASI INTERAKTIF =====================
+
+# DEFINISI DAN SPESIFIKASI
+#   uji_bayar : Akun, integer -> string
+#   uji_bayar(a, nominal) : keterangan hasil aktivasi paket bayar dengan nominal tersebut
+#                           dan status pembayaran "berhasil"
+# REALISASI
+def uji_bayar(a, nominal):
+    if berhasil(ganti_paket(a, "bayar", nominal, "berhasil")):
+        return "SESUAI -> diterima, paket bayar aktif"
+    elif nominal < 500000:
+        return "KURANG -> ditolak: " + alasan(ganti_paket(a, "bayar", nominal, "berhasil"))
+    elif nominal > 500000:
+        return "LEBIH -> ditolak: " + alasan(ganti_paket(a, "bayar", nominal, "berhasil"))
+    else:
+        return "SESUAI -> ditolak: " + alasan(ganti_paket(a, "bayar", nominal, "berhasil"))
+
+# DEFINISI DAN SPESIFIKASI
+#   uji_chat : Struk -> string
+#   uji_chat(s) : keterangan hasil pengiriman chat
+# REALISASI
+def uji_chat(s):
+    if berhasil(s):
+        return "DITERIMA -> jawaban: " + keluaran(s)
+    else:
+        return "DITOLAK -> " + alasan(s)
+
+# DEFINISI DAN SPESIFIKASI
+#   uji_waktu : Struk -> string
+#   uji_waktu(s) : keterangan hasil memajukan waktu beserta paket akun
+# REALISASI
+def uji_waktu(s):
+    if berhasil(s):
+        return "DITERIMA -> paket sekarang: " + paket(data(s))
+    else:
+        return "DITOLAK -> " + alasan(s)
+
+# uji otomatis fungsi interaktif
+print(uji_bayar(baru(), 500000) == "SESUAI -> diterima, paket bayar aktif")
+print(uji_bayar(baru(), 400000) == "KURANG -> ditolak: pembayaran tidak sah")
+print(uji_bayar(baru(), 600000) == "LEBIH -> ditolak: pembayaran tidak sah")
+print(uji_bayar(bayar(), 500000) == "SESUAI -> ditolak: paket sedang aktif")
+print(uji_chat(kirim_chat(baru(), "a")) == "DITERIMA -> jawaban: ####")
+print(uji_chat(kirim_chat(baru(), "")) == "DITOLAK -> pesan kosong")
+print(uji_chat(kirim_chat(habis(), "a")) == "DITOLAK -> kuota tidak cukup")
+print(uji_waktu(maju_waktu(bayar(), 719)) == "DITERIMA -> paket sekarang: bayar")
+print(uji_waktu(maju_waktu(bayar(), 720)) == "DITERIMA -> paket sekarang: gratis")
+print(uji_waktu(maju_waktu(bayar(), -1)) == "DITOLAK -> jam di luar 0..72000")
+
+# Prasyarat: nominal dan jam diketik sebagai bilangan bulat tanpa titik.
+print("")
+print("=== UJI PEMBAYARAN (harga Rp500000) ===")
+print(uji_bayar(baru(), int(input("Percobaan 1, masukkan nominal: "))))
+print(uji_bayar(baru(), int(input("Percobaan 2, masukkan nominal: "))))
+print(uji_bayar(baru(), int(input("Percobaan 3, masukkan nominal: "))))
+
+print("")
+print("=== UJI CHAT (akun gratis, kuota 1000) ===")
+print(uji_chat(kirim_chat(baru(), input("Percobaan 1, ketik pesan: "))))
+print(uji_chat(kirim_chat(baru(), input("Percobaan 2, ketik pesan: "))))
+print(uji_chat(kirim_chat(baru(), input("Percobaan 3, ketik pesan: "))))
+
+print("")
+print("=== UJI WAKTU (akun paket bayar, masa aktif 720 jam) ===")
+print(uji_waktu(maju_waktu(bayar(), int(input("Percobaan 1, masukkan jam: ")))))
+print(uji_waktu(maju_waktu(bayar(), int(input("Percobaan 2, masukkan jam: ")))))
+print(uji_waktu(maju_waktu(bayar(), int(input("Percobaan 3, masukkan jam: ")))))
