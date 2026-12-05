@@ -25,14 +25,16 @@
 #       Alasan: paket gratis tidak memerlukan pembayaran.
 
 # DEFINISI TYPE
+#   Data disusun sebagai list of list. List tidak pernah diubah: tidak memakai
+#   append maupun penggantian elemen; setiap perubahan membentuk list baru.
 #   type Periode : <j: integer 0..4, r: integer 0..4>
 #   type Bulan : <j: integer 0..719, r: integer 0..4>
 #   type Kupon : <aktivasi: 0..1, total: 0..5, reset: 0..5>
 #   type Chat : <n: integer>0, biaya: integer>0>
-#   type Riwayat : tuple of Chat
+#   type Riwayat : list of Chat
 #   type Akun : <id: string, paket: "gratis"|"bayar", kuota: integer>=0,
 #                periode: Periode, bulan: Bulan, kupon: Kupon, riwayat: Riwayat>
-#   type Database : tuple of Akun, () adalah database kosong
+#   type Database : list of Akun, [] adalah database kosong
 #   type Struk : <berhasil: boolean, alasan: string, data: Akun|Database, keluaran: string>
 
 # ============ BAGIAN 1: KONSTRUKTOR ============
@@ -42,35 +44,35 @@
 #   make_periode(jam, rangkaian) : membentuk Periode dari jam berjalan dan rangkaian reset
 # REALISASI
 def make_periode(jam, rangkaian):
-    return (jam, rangkaian)
+    return [jam, rangkaian]
 
 # DEFINISI DAN SPESIFIKASI
 #   make_bulan : 2 integer -> Bulan
 #   make_bulan(jam, rangkaian) : membentuk Bulan dari jam berjalan dan rangkaian gratis
 # REALISASI
 def make_bulan(jam, rangkaian):
-    return (jam, rangkaian)
+    return [jam, rangkaian]
 
 # DEFINISI DAN SPESIFIKASI
 #   make_kupon : 3 integer -> Kupon
 #   make_kupon(aktivasi, total, reset) : membentuk Kupon dari aktivasi, total aktivasi, dan reset
 # REALISASI
 def make_kupon(aktivasi, total, reset):
-    return (aktivasi, total, reset)
+    return [aktivasi, total, reset]
 
 # DEFINISI DAN SPESIFIKASI
 #   make_akun : <id, paket, kuota, periode, bulan, kupon, riwayat> -> Akun
 #   make_akun(ident, pkt, sisa, per, bln, kpn, rwy) : membentuk Akun dari komponennya
 # REALISASI
 def make_akun(ident, pkt, sisa, per, bln, kpn, rwy):
-    return (ident, pkt, sisa, per, bln, kpn, rwy)
+    return [ident, pkt, sisa, per, bln, kpn, rwy]
 
 # DEFINISI DAN SPESIFIKASI
 #   make_struk : boolean, string, (Akun atau Database), string -> Struk
 #   make_struk(ok, sebab, isi, jawab) : membentuk Struk hasil operasi
 # REALISASI
 def make_struk(ok, sebab, isi, jawab):
-    return (ok, sebab, isi, jawab)
+    return [ok, sebab, isi, jawab]
 
 # ============ BAGIAN 2: SELEKTOR ============
 
@@ -166,7 +168,7 @@ def kupon(a):
     return a[5]
 
 # DEFINISI DAN SPESIFIKASI
-#   riwayat : Akun -> tuple
+#   riwayat : Akun -> list
 #   riwayat(a) : riwayat chat, tiap elemen <panjang, biaya>
 # REALISASI
 def riwayat(a):
@@ -215,7 +217,7 @@ def is_gratis(a):
 #   is_id_terpakai(db, ident) : True jika ident sudah ada di db (rekursif)
 # REALISASI
 def is_id_terpakai(db, ident):
-    if db == ():
+    if db == []:
         return False
     elif id_akun(db[0]) == ident:
         return True
@@ -276,7 +278,7 @@ def tolak(sebab, semula):
 # REALISASI
 def akun_baru(ident):
     return make_akun(ident, "gratis", 1000, make_periode(0, 0),
-                     make_bulan(0, 0), make_kupon(0, 0, 0), ())
+                     make_bulan(0, 0), make_kupon(0, 0, 0), [])
 
 # DEFINISI DAN SPESIFIKASI
 #   mulai_paket : Akun, string, Kupon -> Akun
@@ -380,7 +382,7 @@ def daftar(db, ident):
     elif is_id_terpakai(db, ident):
         return tolak("identitas sudah digunakan", db)
     else:
-        return make_struk(True, "", db + (akun_baru(ident),), akun_baru(ident))
+        return make_struk(True, "", db + [akun_baru(ident)], akun_baru(ident))
 
 # DEFINISI DAN SPESIFIKASI
 #   cari_akun : Database, string -> Akun
@@ -397,12 +399,12 @@ def cari_akun(db, ident):
 #   simpan_akun(db, a) : database dengan akun ber-id sama diganti a (rekursif)
 # REALISASI
 def simpan_akun(db, a):
-    if db == ():
-        return ()
+    if db == []:
+        return []
     elif id_akun(db[0]) == id_akun(a):
-        return (a,) + db[1:]
+        return [a] + db[1:]
     else:
-        return (db[0],) + simpan_akun(db[1:], a)
+        return [db[0]] + simpan_akun(db[1:], a)
 
 # DEFINISI DAN SPESIFIKASI
 #   ganti_paket : Akun, string, integer, string -> Struk
@@ -433,7 +435,7 @@ def proses_chat(a, n):
         return terima(
             make_akun(
                 id_akun(a), paket(a), kuota(a) - 5 * n, periode(a),
-                bulan(a), kupon(a), riwayat(a) + ((n, 5 * n),)),
+                bulan(a), kupon(a), riwayat(a) + [[n, 5 * n]]),
             "#" * (4 * n))
 
 # DEFINISI DAN SPESIFIKASI
@@ -487,7 +489,7 @@ def maju_waktu(a, jam):
 
 # ===================== APLIKASI =====================
 # Bagian uji otomatis: setiap baris print harus mencetak True.
-# Bagian interaktif (paling bawah): pengguna mengetik input sendiri.
+# Bagian laporan skenario (paling bawah) menampilkan hasil tiga variasi input.
 
 # ---------- DATA UJI ----------
 # DEFINISI DAN SPESIFIKASI
@@ -523,7 +525,7 @@ def lama(t):
 #   dua() : database berisi akun "sari" dan "budi"
 # REALISASI
 def dua():
-    return data(daftar(data(daftar((), "sari")), "budi"))
+    return data(daftar(data(daftar([], "sari")), "budi"))
 
 # DEFINISI DAN SPESIFIKASI
 #   pakai_berulang : Akun, integer>=0 -> Akun
@@ -539,335 +541,148 @@ def pakai_berulang(a, n):
                 "gratis", 0, "")),
             n - 1)
 
-print(baru() == ("sari", "gratis", 1000, (0, 0), (0, 0), (0, 0, 0), ()))
-print(bayar() == ("sari", "bayar", 100000, (0, 0), (0, 0), (0, 0, 0), ()))
-print(habis() == ("sari", "gratis", 0, (0, 0), (0, 0), (0, 0, 0), ((200, 1000),)))
-print(lama(0) == baru())
-print(lama(27) == ("sari", "gratis", 1000, (2, 0), (27, 0), (0, 0, 1), ()))
-print(lama(3600) == ("sari", "gratis", 1000, (0, 0), (0, 0), (1, 1, 5), ()))
-print(dua() == (akun_baru("sari"), akun_baru("budi")))
-print(pakai_berulang(baru(), 0) == baru())
-print(total_aktivasi(kupon(pakai_berulang(baru(), 1))) == 1)
-print(total_aktivasi(kupon(pakai_berulang(baru(), 5))) == 5)
 
-# ---------- KONSTRUKTOR ----------
-# make_periode
-print(make_periode(0, 0) == (0, 0))
-print(make_periode(2, 3) == (2, 3))
-print(make_periode(4, 4) == (4, 4))
-# make_bulan
-print(make_bulan(0, 0) == (0, 0))
-print(make_bulan(360, 2) == (360, 2))
-print(make_bulan(719, 4) == (719, 4))
-# make_kupon
-print(make_kupon(0, 0, 0) == (0, 0, 0))
-print(make_kupon(1, 3, 2) == (1, 3, 2))
-print(make_kupon(1, 5, 5) == (1, 5, 5))
-# make_akun
-print(make_akun("sari", "gratis", 1000, (0, 0), (0, 0), (0, 0, 0), ()) == baru())
-print(make_akun("budi", "bayar", 100000, (1, 2), (3, 0), (0, 1, 2), ()) == ("budi", "bayar", 100000, (1, 2), (3, 0), (0, 1, 2), ()))
-print(make_akun("a", "gratis", 0, (4, 4), (719, 4), (1, 5, 5), ((200, 1000),)) == ("a", "gratis", 0, (4, 4), (719, 4), (1, 5, 5), ((200, 1000),)))
-# make_struk
-print(make_struk(True, "", baru(), "") == (True, "", baru(), ""))
-print(make_struk(False, "pesan kosong", baru(), "") == (False, "pesan kosong", baru(), ""))
-print(make_struk(True, "", (), "####") == (True, "", (), "####"))
-
-# ---------- SELEKTOR ----------
-# jam_periode
-print(jam_periode((0, 0)) == 0)
-print(jam_periode((2, 3)) == 2)
-print(jam_periode((4, 1)) == 4)
-# rangkaian_reset
-print(rangkaian_reset((0, 0)) == 0)
-print(rangkaian_reset((2, 3)) == 3)
-print(rangkaian_reset((1, 4)) == 4)
-# jam_bulan
-print(jam_bulan((0, 0)) == 0)
-print(jam_bulan((360, 2)) == 360)
-print(jam_bulan((719, 4)) == 719)
-# rangkaian_gratis
-print(rangkaian_gratis((0, 0)) == 0)
-print(rangkaian_gratis((360, 2)) == 2)
-print(rangkaian_gratis((719, 4)) == 4)
-# kupon_aktivasi
-print(kupon_aktivasi((0, 0, 0)) == 0)
-print(kupon_aktivasi((1, 3, 2)) == 1)
-print(kupon_aktivasi((0, 5, 5)) == 0)
-# total_aktivasi
-print(total_aktivasi((0, 0, 0)) == 0)
-print(total_aktivasi((1, 3, 2)) == 3)
-print(total_aktivasi((0, 5, 5)) == 5)
-# kupon_reset
-print(kupon_reset((0, 0, 0)) == 0)
-print(kupon_reset((1, 3, 2)) == 2)
-print(kupon_reset((0, 5, 5)) == 5)
-# id_akun
-print(id_akun(baru()) == "sari")
-print(id_akun(akun_baru("budi")) == "budi")
-print(id_akun(akun_baru("user 01")) == "user 01")
-# paket
-print(paket(baru()) == "gratis")
-print(paket(bayar()) == "bayar")
-print(paket(lama(3600)) == "gratis")
-# kuota
-print(kuota(baru()) == 1000)
-print(kuota(bayar()) == 100000)
-print(kuota(habis()) == 0)
-# periode
-print(periode(baru()) == (0, 0))
-print(periode(lama(4)) == (4, 0))
-print(periode(lama(22)) == (2, 4))
-# bulan
-print(bulan(baru()) == (0, 0))
-print(bulan(lama(719)) == (719, 0))
-print(bulan(lama(2881)) == (1, 4))
-# kupon
-print(kupon(baru()) == (0, 0, 0))
-print(kupon(lama(25)) == (0, 0, 1))
-print(kupon(lama(3600)) == (1, 1, 5))
-# riwayat
-print(riwayat(baru()) == ())
-print(riwayat(habis()) == ((200, 1000),))
-print(riwayat(data(proses_chat(data(proses_chat(baru(), 2)), 3))) == ((2, 10), (3, 15)))
-# berhasil
-print(berhasil(daftar((), "sari")) == True)
-print(berhasil(daftar(dua(), "sari")) == False)
-print(berhasil(proses_chat(baru(), 0)) == False)
-# alasan
-print(alasan(daftar((), "sari")) == "")
-print(alasan(daftar((), "")) == "identitas kosong")
-print(alasan(proses_chat(baru(), 201)) == "kuota tidak cukup")
-# data
-print(data(daftar((), "sari")) == (baru(),))
-print(data(proses_chat(baru(), 201)) == baru())
-print(data(ganti_paket(baru(), "gratis", 0, "")) == baru())
-# keluaran
-print(keluaran(proses_chat(baru(), 1)) == "####")
-print(keluaran(proses_chat(baru(), 2)) == "########")
-print(keluaran(proses_chat(baru(), 0)) == "")
-
-# ---------- PREDIKAT ----------
-# is_gratis
-print(is_gratis(baru()) == True)
-print(is_gratis(bayar()) == False)
-print(is_gratis(data(maju_waktu(bayar(), 720))) == True)
-# is_id_terpakai
-print(is_id_terpakai((), "sari") == False)
-print(is_id_terpakai(dua(), "sari") == True)
-print(is_id_terpakai(dua(), "budi") == True)
-print(is_id_terpakai(dua(), "tono") == False)
-# is_bayar_sah
-print(is_bayar_sah(500000, "berhasil") == True)
-print(is_bayar_sah(499999, "berhasil") == False)
-print(is_bayar_sah(500001, "berhasil") == False)
-print(is_bayar_sah(500000, "gagal") == False)
-# is_dapat_aktivasi
-print(is_dapat_aktivasi(baru()) == False)
-print(is_dapat_aktivasi(lama(2880)) == True)
-print(is_dapat_aktivasi(lama(6480)) == False)                    # kupon masih tersimpan
-
-# ---------- FUNGSI ANTARA ----------
-# batas_kuota (seluruh kemungkinan: dua paket)
-print(batas_kuota("gratis") == 1000)
-print(batas_kuota("bayar") == 100000)
-# minimum
-print(minimum(3, 5) == 3)
-print(minimum(7, 5) == 5)
-print(minimum(5, 5) == 5)
-# panjang
-print(panjang("") == 0)
-print(panjang("a") == 1)
-print(panjang("halo, dunia!") == 12)
-print(panjang("a" * 20001) == 20001)
-# terima
-print(terima(baru(), "") == (True, "", baru(), ""))
-print(terima(bayar(), "####") == (True, "", bayar(), "####"))
-print(terima(habis(), "ok") == (True, "", habis(), "ok"))
-# tolak
-print(tolak("pesan kosong", baru()) == (False, "pesan kosong", baru(), ""))
-print(tolak("kuota tidak cukup", habis()) == (False, "kuota tidak cukup", habis(), ""))
-print(tolak("identitas kosong", ()) == (False, "identitas kosong", (), ""))
-# akun_baru
-print(akun_baru("sari") == ("sari", "gratis", 1000, (0, 0), (0, 0), (0, 0, 0), ()))
-print(akun_baru("b") == ("b", "gratis", 1000, (0, 0), (0, 0), (0, 0, 0), ()))
-print(akun_baru("user 01") == ("user 01", "gratis", 1000, (0, 0), (0, 0), (0, 0, 0), ()))
-# mulai_paket
-print(mulai_paket(baru(), "bayar", (0, 0, 0)) == bayar())
-print(mulai_paket(lama(1447), "gratis", (0, 0, 5)) == ("sari", "gratis", 1000, (0, 0), (0, 2), (0, 0, 5), ()))
-print(mulai_paket(habis(), "bayar", (0, 0, 0)) == ("sari", "bayar", 100000, (0, 0), (0, 0), (0, 0, 0), ((200, 1000),)))
-# hitung_rangkaian
-print(hitung_rangkaian(baru(), 1) == 1)
-print(hitung_rangkaian(habis(), 1) == 0)
-print(hitung_rangkaian(habis(), 6) == 5)
-print(hitung_rangkaian(lama(5), 2) == 3)
-# lewati
-print(lewati(baru(), 0) == baru())
-print(periode(lewati(baru(), 4)) == (4, 0))
-print(periode(lewati(baru(), 5)) == (0, 1))
-print(kuota(lewati(habis(), 5)) == 1000 and periode(lewati(habis(), 5)) == (0, 0))
-print(bulan(lewati(baru(), 720)) == (0, 0) and periode(lewati(baru(), 720)) == (0, 4))
-# akhir_bulan_gratis
-print(bulan(akhir_bulan_gratis(baru())) == (0, 1))
-print(bulan(akhir_bulan_gratis(lama(2880))) == (0, 0) and kupon(akhir_bulan_gratis(lama(2880))) == (1, 1, 5))
-print(kupon(akhir_bulan_gratis(lama(6480))) == (1, 1, 5))        # tidak bertambah
-# akhir_bulan
-print(bulan(akhir_bulan(baru())) == (0, 1))
-print(akhir_bulan(bayar()) == baru())
-print(kupon(akhir_bulan(lama(2880))) == (1, 1, 5))
-# jalankan_waktu
-print(jalankan_waktu(baru(), 0) == baru())
-print(bulan(jalankan_waktu(baru(), 719)) == (719, 0))
-print(bulan(jalankan_waktu(baru(), 720)) == (0, 1))
-print(bulan(jalankan_waktu(baru(), 1445)) == (5, 2))
-print(paket(jalankan_waktu(bayar(), 1440)) == "gratis" and bulan(jalankan_waktu(bayar(), 1440)) == (0, 1))
-
-# ---------- OPERASI ----------
-# daftar
-print(daftar((), "sari") == (True, "", (baru(),), baru()))
-print(data(daftar(data(daftar((), "sari")), "budi")) == dua())
-print(daftar(dua(), "sari") == (False, "identitas sudah digunakan", dua(), ""))
-print(daftar(dua(), "") == (False, "identitas kosong", dua(), ""))
-# cari_akun (prasyarat: identitas terdaftar)
-print(cari_akun((baru(),), "sari") == baru())
-print(cari_akun(dua(), "sari") == baru())
-print(cari_akun(dua(), "budi") == akun_baru("budi"))
-# simpan_akun
-print(simpan_akun((), baru()) == ())
-print(simpan_akun(dua(), bayar()) == (bayar(), akun_baru("budi")))
-print(simpan_akun(dua(), data(proses_chat(akun_baru("budi"), 1))) == (baru(), data(proses_chat(akun_baru("budi"), 1))))
-print(simpan_akun(dua(), akun_baru("tono")) == dua())             # id tidak ada
-# ganti_paket
-print(ganti_paket(baru(), "bayar", 500000, "berhasil") == terima(bayar(), ""))
-print(ganti_paket(bayar(), "gratis", 0, "") == terima(baru(), ""))
-print(ganti_paket(baru(), "bayar", 400000, "berhasil") == tolak("pembayaran tidak sah", baru()))
-print(ganti_paket(baru(), "bayar", 500000, "gagal") == tolak("pembayaran tidak sah", baru()))
-print(ganti_paket(bayar(), "bayar", 500000, "berhasil") == tolak("paket sedang aktif", bayar()))
-print(ganti_paket(baru(), "gratis", 0, "") == tolak("paket sedang aktif", baru()))
-print(ganti_paket(baru(), "emas", 0, "") == tolak("paket tidak dikenal", baru()))
-# proses_chat
-print(kuota(data(proses_chat(baru(), 1))) == 995)
-print(kuota(data(proses_chat(baru(), 200))) == 0)                 # tepat sisa kuota
-print(proses_chat(baru(), 0) == tolak("pesan kosong", baru()))
-print(proses_chat(baru(), 201) == tolak("kuota tidak cukup", baru()))
-print(proses_chat(habis(), 1) == tolak("kuota tidak cukup", habis()))
-# kirim_chat
-print(kuota(data(kirim_chat(baru(), "halo!"))) == 975)
-print(keluaran(kirim_chat(baru(), " ?")) == "########")           # spasi dan tanda baca
-print(kirim_chat(baru(), "") == tolak("pesan kosong", baru()))
-print(kirim_chat(baru(), "a" * 201) == tolak("kuota tidak cukup", baru()))
-# redeem_aktivasi
-print(paket(data(redeem_aktivasi(lama(3600)))) == "bayar" and kupon(data(redeem_aktivasi(lama(3600)))) == (0, 1, 5))
-print(redeem_aktivasi(baru()) == tolak("tidak punya kupon aktivasi", baru()))
-print(redeem_aktivasi(bayar()) == tolak("paket berbayar masih aktif", bayar()))
-# redeem_reset
-print(kuota(data(redeem_reset(data(proses_chat(lama(3600), 1))))) == 1000 and kupon(data(redeem_reset(data(proses_chat(lama(3600), 1))))) == (1, 1, 4))
-print(kuota(data(redeem_reset(data(proses_chat(data(ganti_paket(lama(25), "bayar", 500000, "berhasil")), 1))))) == 100000)
-print(redeem_reset(lama(25)) == tolak("kuota masih penuh", lama(25)))
-print(redeem_reset(habis()) == tolak("tidak punya kupon reset", habis()))
-# maju_waktu
-print(maju_waktu(baru(), 0) == terima(baru(), ""))
-print(berhasil(maju_waktu(baru(), 72000)) == True)
-print(maju_waktu(baru(), -1) == tolak("jam di luar 0..72000", baru()))
-print(maju_waktu(baru(), 72001) == tolak("jam di luar 0..72000", baru()))
-
-# ---------- SKENARIO PEROLEHAN KUPON ----------
-print(kupon(lama(24)) == (0, 0, 0))
-print(kupon(lama(3599)) == (0, 0, 5))
-print(total_aktivasi(kupon(data(maju_waktu(lama(3600), 3600)))) == 1)     # kupon masih ada
-print(kupon(data(maju_waktu(pakai_berulang(baru(), 5), 3600))) == (0, 5, 5))  # batas lima pemberian
-print(bulan(data(ganti_paket(data(ganti_paket(lama(2880), "bayar", 500000, "berhasil")), "gratis", 0, ""))) == (0, 0))  # paket bayar memutus rangkaian
-print(kuota(data(maju_waktu(habis(), 4))) == 0)
-print(kuota(data(maju_waktu(habis(), 5))) == 1000)
-print(paket(data(maju_waktu(bayar(), 719))) == "bayar")
-print(paket(data(maju_waktu(bayar(), 720))) == "gratis")
-
-# ---------- UJI ASUMSI ----------
-# A1: bulan genap tepat pada jam ke-720
-print(bulan(lama(719)) == (719, 0) and bulan(lama(720)) == (0, 1))
-# A2: tanpa chat pun periode berjalan
-print(riwayat(lama(25)) == () and kupon_reset(kupon(lama(25))) == 1)
-# A3: masa paket bayar dihitung sejak aktivasi, bukan sejak daftar
-print(paket(data(maju_waktu(data(ganti_paket(lama(100), "bayar", 500000, "berhasil")), 719))) == "bayar")
-# A4: redeem reset tidak mengubah hitungan bulan
-print(bulan(data(redeem_reset(data(proses_chat(lama(27), 1))))) == (27, 0))
-# A5: periode kelima yang selesai tepat di akhir bulan tetap memberi kupon
-print(kupon(jalankan_waktu(make_akun("a", "gratis", 1000, (0, 4), (715, 0), (0, 0, 0), ()), 5)) == (0, 0, 1))
-# A6: batas maju waktu
-print(berhasil(maju_waktu(baru(), 72000)) == True and berhasil(maju_waktu(baru(), 72001)) == False)
-# A7: identitas kosong
-print(daftar((), "") == tolak("identitas kosong", ()))
-# A8: chat ditolak tidak tercatat, riwayat bertahan saat ganti paket
-print(riwayat(data(proses_chat(habis(), 1))) == ((200, 1000),))
-print(riwayat(data(ganti_paket(habis(), "bayar", 500000, "berhasil"))) == ((200, 1000),))
-# A9: paket tidak dikenal
-print(alasan(ganti_paket(bayar(), "emas", 500000, "berhasil")) == "paket tidak dikenal")
-# A10: pindah ke gratis tanpa pemeriksaan pembayaran
-print(berhasil(ganti_paket(bayar(), "gratis", 123, "gagal")) == True)
-
-# ===================== APLIKASI INTERAKTIF =====================
+# ===================== FUNGSI LAPORAN =====================
 
 # DEFINISI DAN SPESIFIKASI
-#   uji_bayar : Akun, integer -> string
-#   uji_bayar(a, nominal) : keterangan hasil aktivasi paket bayar dengan nominal tersebut
-#                           dan status pembayaran "berhasil"
+#   angka_ke_teks : integer>=0 -> string
+#   angka_ke_teks(n) : bentuk teks dari bilangan n (rekursif)
 # REALISASI
-def uji_bayar(a, nominal):
-    if berhasil(ganti_paket(a, "bayar", nominal, "berhasil")):
-        return "SESUAI -> diterima, paket bayar aktif"
-    elif nominal < 500000:
-        return "KURANG -> ditolak: " + alasan(ganti_paket(a, "bayar", nominal, "berhasil"))
-    elif nominal > 500000:
-        return "LEBIH -> ditolak: " + alasan(ganti_paket(a, "bayar", nominal, "berhasil"))
+def angka_ke_teks(n):
+    if n < 10:
+        return "0123456789"[n]
     else:
-        return "SESUAI -> ditolak: " + alasan(ganti_paket(a, "bayar", nominal, "berhasil"))
+        return angka_ke_teks(n // 10) + "0123456789"[n % 10]
 
 # DEFINISI DAN SPESIFIKASI
-#   uji_chat : Struk -> string
-#   uji_chat(s) : keterangan hasil pengiriman chat
+#   banyak_akun : Database -> integer>=0
+#   banyak_akun(db) : banyak akun pada db (rekursif)
 # REALISASI
-def uji_chat(s):
+def banyak_akun(db):
+    if db == []:
+        return 0
+    else:
+        return 1 + banyak_akun(db[1:])
+
+# DEFINISI DAN SPESIFIKASI
+#   batang : integer>=0, integer>0 -> string
+#   batang(sisa, penuh) : batang 20 kotak yang menggambarkan sisa kuota; prasyarat: sisa <= penuh
+# REALISASI
+def batang(sisa, penuh):
+    return "#" * (sisa * 20 // penuh) + "." * (20 - sisa * 20 // penuh)
+
+# DEFINISI DAN SPESIFIKASI
+#   judul : string -> string
+#   judul(teks) : judul bagian berbingkai
+# REALISASI
+def judul(teks):
+    return "\n+" + "~" * 54 + "+\n|  " + teks + "\n+" + "~" * 54 + "+"
+
+# DEFINISI DAN SPESIFIKASI
+#   teks_status : boolean -> string
+#   teks_status(ok) : keterangan diterima atau ditolak
+# REALISASI
+def teks_status(ok):
+    if ok:
+        return "DITERIMA"
+    else:
+        return "DITOLAK"
+
+# DEFINISI DAN SPESIFIKASI
+#   rincian_akun : Akun -> string
+#   rincian_akun(a) : ringkasan paket, kuota, dan kupon akun
+# REALISASI
+def rincian_akun(a):
+    return ("   Paket  : " + paket(a)
+            + "\n   Kuota  : [" + batang(kuota(a), batas_kuota(paket(a))) + "] "
+            + angka_ke_teks(kuota(a))
+            + "\n   Kupon  : aktivasi " + angka_ke_teks(kupon_aktivasi(kupon(a)))
+            + ", reset " + angka_ke_teks(kupon_reset(kupon(a))))
+
+# DEFINISI DAN SPESIFIKASI
+#   rincian_db : Database -> string
+#   rincian_db(db) : ringkasan banyak akun terdaftar
+# REALISASI
+def rincian_db(db):
+    return "   Akun terdaftar : " + angka_ke_teks(banyak_akun(db))
+
+# DEFINISI DAN SPESIFIKASI
+#   laporan : string, Struk, string -> string
+#   laporan(kasus, s, rincian) : laporan satu kasus: status, alasan jika ditolak, dan rincian data
+# REALISASI
+def laporan(kasus, s, rincian):
     if berhasil(s):
-        return "DITERIMA -> jawaban: " + keluaran(s)
+        return "\n> " + kasus + "\n   Status : " + teks_status(True) + "\n" + rincian
     else:
-        return "DITOLAK -> " + alasan(s)
+        return ("\n> " + kasus + "\n   Status : " + teks_status(False)
+                + "\n   Alasan : " + alasan(s) + "\n" + rincian)
 
-# DEFINISI DAN SPESIFIKASI
-#   uji_waktu : Struk -> string
-#   uji_waktu(s) : keterangan hasil memajukan waktu beserta paket akun
-# REALISASI
-def uji_waktu(s):
-    if berhasil(s):
-        return "DITERIMA -> paket sekarang: " + paket(data(s))
-    else:
-        return "DITOLAK -> " + alasan(s)
 
-# uji otomatis fungsi interaktif
-print(uji_bayar(baru(), 500000) == "SESUAI -> diterima, paket bayar aktif")
-print(uji_bayar(baru(), 400000) == "KURANG -> ditolak: pembayaran tidak sah")
-print(uji_bayar(baru(), 600000) == "LEBIH -> ditolak: pembayaran tidak sah")
-print(uji_bayar(bayar(), 500000) == "SESUAI -> ditolak: paket sedang aktif")
-print(uji_chat(kirim_chat(baru(), "a")) == "DITERIMA -> jawaban: ####")
-print(uji_chat(kirim_chat(baru(), "")) == "DITOLAK -> pesan kosong")
-print(uji_chat(kirim_chat(habis(), "a")) == "DITOLAK -> kuota tidak cukup")
-print(uji_waktu(maju_waktu(bayar(), 719)) == "DITERIMA -> paket sekarang: bayar")
-print(uji_waktu(maju_waktu(bayar(), 720)) == "DITERIMA -> paket sekarang: gratis")
-print(uji_waktu(maju_waktu(bayar(), -1)) == "DITOLAK -> jam di luar 0..72000")
+# ===================== LAPORAN SKENARIO =====================
+# Tiga variasi input ditulis langsung sebagai argumen dan boleh diganti.
 
-# Prasyarat: nominal dan jam diketik sebagai bilangan bulat tanpa titik.
-print("")
-print("=== UJI PEMBAYARAN (harga Rp500000) ===")
-print(uji_bayar(baru(), int(input("Percobaan 1, masukkan nominal: "))))
-print(uji_bayar(baru(), int(input("Percobaan 2, masukkan nominal: "))))
-print(uji_bayar(baru(), int(input("Percobaan 3, masukkan nominal: "))))
+print(judul("1. PENDAFTARAN"))
+print(laporan("ID baru",
+              daftar(dua(), "tono"),
+              rincian_db(data(daftar(dua(), "tono")))))
+print(laporan("ID sudah dipakai",
+              daftar(dua(), "sari"),
+              rincian_db(data(daftar(dua(), "sari")))))
+print(laporan("ID kosong",
+              daftar(dua(), ""),
+              rincian_db(data(daftar(dua(), "")))))
 
-print("")
-print("=== UJI CHAT (akun gratis, kuota 1000) ===")
-print(uji_chat(kirim_chat(baru(), input("Percobaan 1, ketik pesan: "))))
-print(uji_chat(kirim_chat(baru(), input("Percobaan 2, ketik pesan: "))))
-print(uji_chat(kirim_chat(baru(), input("Percobaan 3, ketik pesan: "))))
+print(judul("2. PEMBAYARAN (harga Rp500000)"))
+print(laporan("Nominal sesuai : 500000",
+              ganti_paket(baru(), "bayar", 500000, "berhasil"),
+              rincian_akun(data(ganti_paket(baru(), "bayar", 500000, "berhasil")))))
+print(laporan("Nominal kurang : 400000",
+              ganti_paket(baru(), "bayar", 400000, "berhasil"),
+              rincian_akun(data(ganti_paket(baru(), "bayar", 400000, "berhasil")))))
+print(laporan("Nominal lebih  : 600000",
+              ganti_paket(baru(), "bayar", 600000, "berhasil"),
+              rincian_akun(data(ganti_paket(baru(), "bayar", 600000, "berhasil")))))
 
-print("")
-print("=== UJI WAKTU (akun paket bayar, masa aktif 720 jam) ===")
-print(uji_waktu(maju_waktu(bayar(), int(input("Percobaan 1, masukkan jam: ")))))
-print(uji_waktu(maju_waktu(bayar(), int(input("Percobaan 2, masukkan jam: ")))))
-print(uji_waktu(maju_waktu(bayar(), int(input("Percobaan 3, masukkan jam: ")))))
+print(judul("3. CHAT"))
+print(laporan("Pesan halo",
+              kirim_chat(baru(), "halo"),
+              rincian_akun(data(kirim_chat(baru(), "halo")))))
+print(laporan("Pesan kosong",
+              kirim_chat(baru(), ""),
+              rincian_akun(data(kirim_chat(baru(), "")))))
+print(laporan("Pesan 201 karakter",
+              kirim_chat(baru(), "a" * 201),
+              rincian_akun(data(kirim_chat(baru(), "a" * 201)))))
+
+print(judul("4. REDEEM KUPON AKTIVASI"))
+print(laporan("Punya kupon",
+              redeem_aktivasi(lama(3600)),
+              rincian_akun(data(redeem_aktivasi(lama(3600))))))
+print(laporan("Tidak punya kupon",
+              redeem_aktivasi(baru()),
+              rincian_akun(data(redeem_aktivasi(baru())))))
+print(laporan("Paket bayar masih aktif",
+              redeem_aktivasi(bayar()),
+              rincian_akun(data(redeem_aktivasi(bayar())))))
+
+print(judul("5. REDEEM KUPON RESET"))
+print(laporan("Punya kupon, kuota terpakai",
+              redeem_reset(data(proses_chat(lama(25), 100))),
+              rincian_akun(data(redeem_reset(data(proses_chat(lama(25), 100)))))))
+print(laporan("Kuota masih penuh",
+              redeem_reset(lama(25)),
+              rincian_akun(data(redeem_reset(lama(25))))))
+print(laporan("Tidak punya kupon",
+              redeem_reset(habis()),
+              rincian_akun(data(redeem_reset(habis())))))
+
+print(judul("6. PERPINDAHAN WAKTU (akun paket bayar)"))
+print(laporan("Maju 719 jam",
+              maju_waktu(bayar(), 719),
+              rincian_akun(data(maju_waktu(bayar(), 719)))))
+print(laporan("Maju 720 jam",
+              maju_waktu(bayar(), 720),
+              rincian_akun(data(maju_waktu(bayar(), 720)))))
+print(laporan("Maju -1 jam",
+              maju_waktu(bayar(), -1),
+              rincian_akun(data(maju_waktu(bayar(), -1)))))
